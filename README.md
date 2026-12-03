@@ -137,7 +137,6 @@ result table to the GitHub job summary.
 | Production build contents    | `scripts/check-no-mocks.sh`                                                 | no MSW worker, demo password or fake token in `dist/`                                                       |
 | Workflows                    | actionlint (checksum-verified download)                                     | clean                                                                                                       |
 
-
 ## Project layout
 
 ```
