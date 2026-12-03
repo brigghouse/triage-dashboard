@@ -1,0 +1,46 @@
+# Serves the built dashboard and reverse-proxies /api/* to secure-api-platform,
+# so the browser only ever talks to one origin (the API has no CORS).
+# ${API_UPSTREAM} and ${NGINX_LOCAL_RESOLVERS} are filled in by the image's
+# envsubst entrypoint at container start.
+
+server {
+    listen 8080;
+    server_name _;
+    server_tokens off;
+    root /usr/share/nginx/html;
+
+    # Incident bodies are at most a few KB; the API caps descriptions at 4000 chars.
+    client_max_body_size 64k;
+
+    # Resolve the API host per request, so the dashboard starts even if the
+    # API is not up yet.
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=30s ipv6=off;
+
+    location /api/ {
+        set $api_upstream ${API_UPSTREAM};
+        rewrite ^/api/(.*)$ /$1 break;
+        proxy_pass http://$api_upstream;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Cookie "";
+        # The API sends its own strict headers (CSP default-src 'none', no-store).
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
+        # Do not log query strings; tokens are never put in URLs, but filters are user input.
+        access_log /dev/stdout api_log;
+    }
+
+    # Content-hashed build output: cache for a year.
+    location /assets/ {
+        include /etc/nginx/conf.d/security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+
+    # Everything else is the single-page app.
+    location / {
+        include /etc/nginx/conf.d/security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+        try_files $uri /index.html;
+    }
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "name": "App JavaScript (production build, gzip)",
+    "path": "dist/assets/index-*.js",
+    "limit": "110 kB",
+    "gzip": true
+  },
+  {
+    "name": "App CSS (production build, gzip)",
+    "path": "dist/assets/index-*.css",
+    "limit": "4 kB",
+    "gzip": true
+  }
+]
