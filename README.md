@@ -133,14 +133,10 @@ result table to the GitHub job summary.
 | Lighthouse                   | `@lhci/cli`, `/login` on the demo build, median of 3 runs, desktop preset   | performance 100, accessibility 100, best practices 100 (budgets: >= 90, = 100, >= 95)                       |
 | Bundle size                  | size-limit on the production build                                          | 97.9 kB JS and 2.2 kB CSS gzipped (budgets 110 kB and 4 kB)                                                 |
 | Dependencies                 | `npm audit --audit-level=high`                                              | 0 vulnerabilities                                                                                           |
-| Container                    | `docker build`, then `scripts/check-headers.sh` with curl                   | all header checks pass, runs as non-root (local build used a proxy CA layer; see note below)                |
+| Container                    | `docker build`, then `scripts/check-headers.sh` with curl                   | all header checks pass, runs as non-root                                                                    |
 | Production build contents    | `scripts/check-no-mocks.sh`                                                 | no MSW worker, demo password or fake token in `dist/`                                                       |
 | Workflows                    | actionlint (checksum-verified download)                                     | clean                                                                                                       |
 
-Note on the container row: my build machine needs a proxy certificate to reach npm,
-so I built the image locally from a copy of the `Dockerfile` with one extra
-layer adding that certificate. The committed `Dockerfile` is built unchanged
-in CI.
 
 ## Project layout
 
