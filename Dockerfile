@@ -12,7 +12,7 @@ RUN npx vite build
 # ---- serve ----
 # nginx-unprivileged runs as uid 101 and listens on 8080, so no root and no
 # privileged port.
-FROM ghcr.io/nginx/nginx-unprivileged:1.31.10-alpine@sha256:2f67b750ab262c5821e067286dd0dc1adaee0ee8418fbe4956e751ac614b668a
+FROM ghcr.io/nginx/nginx-unprivileged:1.31.11-alpine@sha256:0f745d7ec5cb09d75655840bbb697623f07feff3a35c5d9125c2275639c5bf55
 ENV API_UPSTREAM=api:8000 \
     NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 COPY --chown=101:101 deploy/default.conf.template /etc/nginx/templates/default.conf.template
